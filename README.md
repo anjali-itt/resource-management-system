@@ -2,7 +2,7 @@
 
 A layered .NET 8 solution for managing employees, projects, allocations, timesheets, and staffing decisions — with an optional local LLM for risk summaries and skill matching. Built as the Learn & Code final project.
 
-The system ships as a **REST server** plus a **menu-driven console client** that talks to it over HTTP + JWT. Design diagrams (class, ER, sequence, flow) live in [DIAGRAMS.md](DIAGRAMS.md).
+The system ships as a **REST server** plus a **menu-driven console client** that talks to it over HTTP + JWT.
 
 ---
 
@@ -29,9 +29,8 @@ The system ships as a **REST server** plus a **menu-driven console client** that
 - **Full CRUD** for users, employees, skills, projects, milestones, allocations, and timesheets.
 - **Guarded business rules** — utilisation cap, per-project timesheet cap, allocation overlap prevention, project-window validation, forced password change on first login.
 - **Background scheduler** that recomputes employee status, project health, and drives the missed-timesheet reminder → freeze workflow.
-- **Optional AI assistant** (Ollama / Gemma) for project risk summaries, skill matching, and team building — with a deterministic fallback when no LLM is configured.
+- **Optional AI assistant** (Ollama / Gemma / Gemini) for project risk summaries, skill matching, and team building — with a deterministic fallback when no LLM is configured.
 - **Email notifications** (Mailtrap-friendly SMTP) for at-risk projects, missed timesheets, and access-freeze events.
-- **Swagger UI** at `/swagger` for exploring every endpoint.
 
 ---
 
@@ -45,16 +44,16 @@ PRM.Domain  ← PRM.Application  ← PRM.Infrastructure  ← PRM.Server
                      └── PRM.Contracts ──► PRM.Client ──► PRM.ConsoleApp
 ```
 
-| Project | Role |
-| --- | --- |
-| `PRM.Domain` | Entities and enums. No dependencies. |
-| `PRM.Application` | Service implementations, repository abstractions, background jobs, AI orchestration. |
-| `PRM.Infrastructure` | EF Core `AppDbContext`, repositories, LLM/email adapters, seed data. |
-| `PRM.Server` | ASP.NET Core minimal API, JWT auth, Swagger, hosted scheduler. |
-| `PRM.Contracts` | DTOs and service interfaces shared by client and server. |
-| `PRM.Client` | Typed `HttpClient` wrappers implementing the contract interfaces. |
-| `PRM.ConsoleApp` | Menu-driven UI that consumes `PRM.Client`. |
-| `PRM.Application.Tests` | xUnit tests for the application layer. |
+| Project                 | Role                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `PRM.Domain`            | Entities and enums. No dependencies.                                                 |
+| `PRM.Application`       | Service implementations, repository abstractions, background jobs, AI orchestration. |
+| `PRM.Infrastructure`    | EF Core `AppDbContext`, repositories, LLM/email adapters, seed data.                 |
+| `PRM.Server`            | ASP.NET Core minimal API, JWT auth, Swagger, hosted scheduler.                       |
+| `PRM.Contracts`         | DTOs and service interfaces shared by client and server.                             |
+| `PRM.Client`            | Typed `HttpClient` wrappers implementing the contract interfaces.                    |
+| `PRM.ConsoleApp`        | Menu-driven UI that consumes `PRM.Client`.                                           |
+| `PRM.Application.Tests` | xUnit tests for the application layer.                                               |
 
 The console app depends only on `PRM.Client` + `PRM.Contracts` + `PRM.Domain` — it cannot reach EF or the DbContext even by accident.
 
@@ -64,7 +63,7 @@ The console app depends only on `PRM.Client` + `PRM.Contracts` + `PRM.Domain` �
 
 - **.NET 8 SDK**
 - **SQL Server** (LocalDB, Express, or full — SSMS is handy but not required)
-- *(Optional)* **Ollama** running locally if you want live AI outputs. Without it, the AI features return deterministic fallback responses and mark them as such.
+- _(Optional)_ **Ollama** running locally if you want live AI outputs. Without it, the AI features return deterministic fallback responses and mark them as such.
 
 ---
 
@@ -128,9 +127,9 @@ The API listens on `http://localhost:5050`. Swagger UI is at `http://localhost:5
 
 The seed command provisions one admin account:
 
-| Username | Password | Role |
-| --- | --- | --- |
-| `admin` | `Admin@1234` | Admin |
+| Username | Password     | Role  |
+| -------- | ------------ | ----- |
+| `admin`  | `Admin@1234` | Admin |
 
 You will be prompted to change the password on first login (`ForcePasswordChange` is set).
 
@@ -139,12 +138,14 @@ You will be prompted to change the password on first login (`ForcePasswordChange
 ## Feature tour
 
 ### Admin
+
 - Manage Users — create / list / reset password / deactivate / reactivate.
 - Manage Employees — profile, department, designation, manager assignment, skills (add / update proficiency / remove).
 - Manage Projects — projects, milestones, assign manager, status transitions.
 - System Configuration — allocation cap, timesheet deadline day, project-health thresholds, LLM provider settings.
 
 ### Manager
+
 - Resource Dashboard — active employees, current utilisation, active project names.
 - Allocate Resource — validated against project ownership, window, and 100% overlap cap.
 - My Projects + Milestones — view and update milestone status.
@@ -153,6 +154,7 @@ You will be prompted to change the password on first login (`ForcePasswordChange
 - Restore Timesheet Access — unfreeze employees who missed a deadline.
 
 ### Employee
+
 - Submit Timesheet — weekly, 40h cap, per-project cap = utilisation% × 40, no future weeks, no duplicates.
 - View My Allocations — active assignments with utilisation %.
 
@@ -191,14 +193,14 @@ dotnet test tests/PRM.Application.Tests
 
 ## Useful commands
 
-| Command | What it does |
-| --- | --- |
-| `dotnet run --project src/PRM.Server -- seed` | Ensures the schema exists and seeds the default admin. |
+| Command                                               | What it does                                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `dotnet run --project src/PRM.Server -- seed`         | Ensures the schema exists and seeds the default admin.                                                      |
 | `dotnet run --project src/PRM.Server -- reset-schema` | **Destructive.** Drops and recreates the schema, then re-seeds the admin. You must type `RESET` to confirm. |
-| `dotnet run --project src/PRM.Server` | Starts the API + hosted scheduler. |
-| `dotnet run --project src/PRM.ConsoleApp` | Starts the console client. |
-| `dotnet build PRM.sln` | Builds the whole solution. |
-| `dotnet test` | Runs the test suite. |
+| `dotnet run --project src/PRM.Server`                 | Starts the API + hosted scheduler.                                                                          |
+| `dotnet run --project src/PRM.ConsoleApp`             | Starts the console client.                                                                                  |
+| `dotnet build PRM.sln`                                | Builds the whole solution.                                                                                  |
+| `dotnet test`                                         | Runs the test suite.                                                                                        |
 
 ---
 
