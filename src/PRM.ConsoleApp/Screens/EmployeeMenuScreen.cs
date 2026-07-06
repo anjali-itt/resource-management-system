@@ -24,7 +24,7 @@ internal sealed class EmployeeMenuScreen
             ConsoleWriter.WriteLine($"Welcome, {_session.FullName}   |   {DateTime.Now:dd-MM-yyyy HH:mm}");
             ConsoleWriter.WriteLine();
             ConsoleWriter.WriteLine("1. Submit Timesheet");
-            ConsoleWriter.WriteLine("2. View My Timesheets     (coming soon)");
+            ConsoleWriter.WriteLine("2. View My Timesheets");
             ConsoleWriter.WriteLine("3. View My Allocations");
             ConsoleWriter.WriteLine("4. Logout");
             ConsoleWriter.WriteLine();
@@ -34,6 +34,9 @@ internal sealed class EmployeeMenuScreen
             {
                 case 1:
                     await _serviceProvider.GetRequiredService<SubmitTimesheetScreen>().RunAsync();
+                    break;
+                case 2:
+                    await _serviceProvider.GetRequiredService<MyTimesheetsScreen>().RunAsync();
                     break;
                 case 3:
                     await _serviceProvider.GetRequiredService<MyAllocationsScreen>().RunAsync();

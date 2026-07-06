@@ -121,6 +121,30 @@ public sealed class EmployeeManagementService : IEmployeeManagementService
         return Result.Success();
     }
 
+    public async Task<Result> RestoreTimesheetAccessAsync(
+        int employeeId,
+        int requestingUserId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        var employee = await _employees.GetByIdAsync(employeeId, cancellationToken);
+        if (employee is null)
+            return Result.Failure($"Employee {employeeId} not found.");
+
+        if (!isAdmin && employee.ManagerUserId != requestingUserId)
+            return Result.Failure("Only the reporting manager can restore access for this employee.");
+
+        if (!employee.TimesheetSubmissionFrozen)
+            return Result.Failure("This employee's timesheet submission is not frozen.");
+
+        employee.TimesheetSubmissionFrozen = false;
+        employee.TimesheetFrozenAt = null;
+        employee.UpdatedAt = DateTime.UtcNow;
+        _employees.Update(employee);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+
     public async Task<Result> AssignManagerAsync(
         int employeeUserId,
         int managerUserId,

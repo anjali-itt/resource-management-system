@@ -16,6 +16,14 @@ internal sealed class AllocationRepository : IAllocationRepository
             .Include(a => a.Employee).ThenInclude(e => e!.User)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Allocation>> ListAllAsync(CancellationToken cancellationToken = default)
+        => await _dbContext.Allocations
+            .Include(a => a.Project)
+            .Include(a => a.Employee).ThenInclude(e => e!.User)
+            .OrderByDescending(a => a.FromDate)
+            .ThenBy(a => a.Id)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Allocation>> ListActiveForEmployeeAsync(int employeeId, CancellationToken cancellationToken = default)
         => await _dbContext.Allocations
             .Include(a => a.Project)

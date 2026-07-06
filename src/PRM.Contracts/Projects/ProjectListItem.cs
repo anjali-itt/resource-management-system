@@ -8,5 +8,6 @@ public sealed record ProjectListItem(
     string ManagerName,
     DateTime EndDate,
     ProjectStatus Status,
+    ProjectHealth Health,
     int StoryPointsDone,
     int StoryPointsTotal);

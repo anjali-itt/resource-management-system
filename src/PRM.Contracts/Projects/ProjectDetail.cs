@@ -9,6 +9,7 @@ public sealed record ProjectDetail(
     DateTime StartDate,
     DateTime EndDate,
     ProjectStatus Status,
+    ProjectHealth Health,
     int ManagerUserId,
     string ManagerName,
     int TotalStoryPoints,

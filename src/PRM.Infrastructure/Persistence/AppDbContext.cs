@@ -16,6 +16,8 @@ public sealed class AppDbContext : DbContext
     public DbSet<Allocation> Allocations => Set<Allocation>();
     public DbSet<Timesheet> Timesheets => Set<Timesheet>();
     public DbSet<TimesheetEntry> TimesheetEntries => Set<TimesheetEntry>();
+    public DbSet<ActivityTag> ActivityTags => Set<ActivityTag>();
+    public DbSet<SystemConfiguration> SystemConfig => Set<SystemConfiguration>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

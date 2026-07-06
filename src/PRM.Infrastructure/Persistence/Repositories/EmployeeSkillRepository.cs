@@ -17,6 +17,11 @@ internal sealed class EmployeeSkillRepository : IEmployeeSkillRepository
             .OrderBy(es => es.Id)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<EmployeeSkill>> ListAllAsync(CancellationToken cancellationToken = default)
+        => await _dbContext.EmployeeSkills
+            .Include(es => es.Skill)
+            .ToListAsync(cancellationToken);
+
     public Task<EmployeeSkill?> FindAsync(int employeeId, int skillId, CancellationToken cancellationToken = default)
         => _dbContext.EmployeeSkills
             .Include(es => es.Skill)

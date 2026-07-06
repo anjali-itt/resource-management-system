@@ -1,3 +1,4 @@
+using PRM.Contracts.ActivityTags;
 using PRM.Contracts.Allocations;
 using PRM.Contracts.Timesheets;
 using PRM.ConsoleApp.Session;
@@ -9,15 +10,18 @@ internal sealed class SubmitTimesheetScreen
 {
     private readonly ITimesheetService _timesheets;
     private readonly IAllocationService _allocations;
+    private readonly IActivityTagService _activityTags;
     private readonly UserSession _session;
 
     public SubmitTimesheetScreen(
         ITimesheetService timesheets,
         IAllocationService allocations,
+        IActivityTagService activityTags,
         UserSession session)
     {
         _timesheets = timesheets;
         _allocations = allocations;
+        _activityTags = activityTags;
         _session = session;
     }
 
@@ -52,17 +56,29 @@ internal sealed class SubmitTimesheetScreen
             return;
         }
 
+        var tagsResult = await _activityTags.ListAsync();
+        if (!tagsResult.IsSuccess || tagsResult.Value!.Count == 0)
+        {
+            ConsoleWriter.Error(tagsResult.IsSuccess ? "No activity tags are configured." : tagsResult.Error);
+            ConsoleWriter.Pause();
+            return;
+        }
+        var tags = tagsResult.Value!;
+
         ConsoleWriter.WriteLine();
         ConsoleWriter.WriteLine($"Logging hours for week {DatePrompt.Format(weekStart.Value)} – {DatePrompt.Format(weekEnd)}");
         ConsoleWriter.WriteLine("Cap per project = utilisation% * 40 / 100. Weekly cap = 40 hours.");
+        ConsoleWriter.WriteLine();
+        RenderTagOptions(tags);
         ConsoleWriter.WriteLine();
 
         var entries = new List<TimesheetEntryInput>();
         foreach (var project in projects)
         {
             var cap = project.UtilisationPercent * 40 / 100;
+            var tagId = ReadTagChoice(tags, $"{project.ProjectName}: activity tag # ");
             var hours = ConsolePrompt.ReadInt($"{project.ProjectName} (cap {cap}h) hours worked: ");
-            entries.Add(new TimesheetEntryInput(project.ProjectId, hours));
+            entries.Add(new TimesheetEntryInput(project.ProjectId, tagId, hours));
         }
 
         var request = new SubmitTimesheetRequest(weekStart.Value, entries);
@@ -73,6 +89,24 @@ internal sealed class SubmitTimesheetScreen
             ConsoleWriter.Error(result.Error);
 
         ConsoleWriter.Pause();
+    }
+
+    private static void RenderTagOptions(IReadOnlyList<ActivityTagItem> tags)
+    {
+        ConsoleWriter.WriteLine("Activity tags:");
+        for (var i = 0; i < tags.Count; i++)
+            ConsoleWriter.WriteLine($"  {i + 1}. {tags[i].Name}");
+    }
+
+    private static int ReadTagChoice(IReadOnlyList<ActivityTagItem> tags, string prompt)
+    {
+        while (true)
+        {
+            var choice = ConsolePrompt.ReadInt(prompt);
+            if (choice >= 1 && choice <= tags.Count)
+                return tags[choice - 1].Id;
+            ConsoleWriter.Warn($"Pick a number between 1 and {tags.Count}.");
+        }
     }
 
     private static IReadOnlyList<MyAllocationItem> SelectProjectsForWeek(

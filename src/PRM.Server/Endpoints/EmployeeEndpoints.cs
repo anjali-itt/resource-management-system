@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using PRM.Contracts.Common;
 using PRM.Contracts.Employees;
 using PRM.Domain.Enums;
+using PRM.Server.Authentication;
 
 namespace PRM.Server.Endpoints;
 
@@ -52,6 +53,19 @@ internal static class EmployeeEndpoints
             var result = await employees.AssignManagerAsync(body.EmployeeUserId, body.ManagerUserId);
             return result.ToHttp();
         });
+
+        routes.MapPost("/api/employees/{employeeId:int}/restore-timesheet-access", async (
+            int employeeId,
+            HttpContext http,
+            IEmployeeManagementService employees) =>
+        {
+            var userId = http.User.GetUserId();
+            if (userId is null) return Results.Unauthorized();
+
+            var isAdmin = http.User.IsInRole("Admin");
+            var result = await employees.RestoreTimesheetAccessAsync(employeeId, userId.Value, isAdmin);
+            return result.ToHttp();
+        }).RequireAuthorization(policy => policy.RequireRole("Manager", "Admin"));
 
         return routes;
     }

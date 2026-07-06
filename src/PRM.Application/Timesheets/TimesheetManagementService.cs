@@ -13,17 +13,20 @@ public sealed class TimesheetManagementService : ITimesheetService
     private readonly ITimesheetRepository _timesheets;
     private readonly IAllocationRepository _allocations;
     private readonly IEmployeeRepository _employees;
+    private readonly IActivityTagRepository _activityTags;
     private readonly IUnitOfWork _unitOfWork;
 
     public TimesheetManagementService(
         ITimesheetRepository timesheets,
         IAllocationRepository allocations,
         IEmployeeRepository employees,
+        IActivityTagRepository activityTags,
         IUnitOfWork unitOfWork)
     {
         _timesheets = timesheets;
         _allocations = allocations;
         _employees = employees;
+        _activityTags = activityTags;
         _unitOfWork = unitOfWork;
     }
 
@@ -31,6 +34,9 @@ public sealed class TimesheetManagementService : ITimesheetService
     {
         var employee = await _employees.GetByUserIdAsync(userId, cancellationToken);
         if (employee is null) return Result<int>.Failure("No employee profile linked to your account.");
+
+        if (employee.TimesheetSubmissionFrozen)
+            return Result<int>.Failure("Your timesheet submission access is frozen. Contact your reporting manager to restore it.");
 
         var weekStart = request.WeekStartDate.Date;
         var weekEnd = weekStart.AddDays(6);
@@ -59,12 +65,16 @@ public sealed class TimesheetManagementService : ITimesheetService
             .GroupBy(a => a.ProjectId)
             .ToDictionary(g => g.Key, g => g.Sum(a => a.UtilisationPercent));
 
+        var validTagIds = (await _activityTags.ListIdsAsync(cancellationToken)).ToHashSet();
+
         foreach (var entry in entries)
         {
             if (entry.HoursWorked < 0)
                 return Result<int>.Failure("Hours cannot be negative.");
             if (!allocByProject.TryGetValue(entry.ProjectId, out var util))
                 return Result<int>.Failure($"You have no active allocation on project {entry.ProjectId} for the week of {weekStart:dd-MM-yyyy}.");
+            if (!validTagIds.Contains(entry.ActivityTagId))
+                return Result<int>.Failure($"Activity tag {entry.ActivityTagId} is not recognised.");
 
             var projectCap = util * MaxWeeklyHours / 100;
             if (entry.HoursWorked > projectCap)
@@ -83,7 +93,12 @@ public sealed class TimesheetManagementService : ITimesheetService
             CreatedAt = now,
             UpdatedAt = now,
             Entries = entries
-                .Select(e => new TimesheetEntry { ProjectId = e.ProjectId, HoursWorked = e.HoursWorked })
+                .Select(e => new TimesheetEntry
+                {
+                    ProjectId = e.ProjectId,
+                    ActivityTagId = e.ActivityTagId,
+                    HoursWorked = e.HoursWorked,
+                })
                 .ToList(),
         };
 
@@ -106,14 +121,37 @@ public sealed class TimesheetManagementService : ITimesheetService
                 t.Status,
                 t.TotalHours,
                 t.SubmittedAt,
-                t.Entries
-                    .Select(e => new TimesheetEntryItem(
-                        e.ProjectId,
-                        e.Project?.Name ?? $"Project #{e.ProjectId}",
-                        e.HoursWorked))
-                    .ToList()))
+                ToEntryItems(t)))
             .ToList();
 
         return Result<IReadOnlyList<TimesheetSummary>>.Success(items);
     }
+
+    public async Task<Result<IReadOnlyList<TeamTimesheetSummary>>> ListForManagerAsync(int managerUserId, CancellationToken cancellationToken = default)
+    {
+        var timesheets = await _timesheets.ListForManagerAsync(managerUserId, cancellationToken);
+        IReadOnlyList<TeamTimesheetSummary> items = timesheets
+            .Select(t => new TeamTimesheetSummary(
+                t.Id,
+                t.EmployeeId,
+                t.Employee?.User?.FullName ?? $"Employee #{t.EmployeeId}",
+                t.WeekStartDate,
+                t.Status,
+                t.TotalHours,
+                t.SubmittedAt,
+                ToEntryItems(t)))
+            .ToList();
+
+        return Result<IReadOnlyList<TeamTimesheetSummary>>.Success(items);
+    }
+
+    private static List<TimesheetEntryItem> ToEntryItems(Timesheet timesheet) =>
+        timesheet.Entries
+            .Select(e => new TimesheetEntryItem(
+                e.ProjectId,
+                e.Project?.Name ?? $"Project #{e.ProjectId}",
+                e.ActivityTagId,
+                e.ActivityTag?.Name ?? $"Tag #{e.ActivityTagId}",
+                e.HoursWorked))
+            .ToList();
 }

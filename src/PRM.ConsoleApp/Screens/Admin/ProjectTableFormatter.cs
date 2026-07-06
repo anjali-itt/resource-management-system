@@ -11,6 +11,7 @@ internal static class ProjectTableFormatter
     private const int ManagerWidth = 18;
     private const int EndDateWidth = 12;
     private const int StatusWidth = 10;
+    private const int HealthWidth = 10;
     private const int StoryPointsWidth = 12;
 
     public static string Header() =>
@@ -19,6 +20,7 @@ internal static class ProjectTableFormatter
         $"{Column("Manager", ManagerWidth)}{ColumnSeparator}" +
         $"{Column("End Date", EndDateWidth)}{ColumnSeparator}" +
         $"{Column("Status", StatusWidth)}{ColumnSeparator}" +
+        $"{Column("Health", HealthWidth)}{ColumnSeparator}" +
         $"{Column("SP Done/Total", StoryPointsWidth)}";
 
     public static string Row(ProjectListItem item)
@@ -29,11 +31,12 @@ internal static class ProjectTableFormatter
                $"{Column(item.ManagerName, ManagerWidth)}{ColumnSeparator}" +
                $"{Column(DatePrompt.Format(item.EndDate), EndDateWidth)}{ColumnSeparator}" +
                $"{Column(item.Status.ToString(), StatusWidth)}{ColumnSeparator}" +
+               $"{Column(item.Health.ToString(), HealthWidth)}{ColumnSeparator}" +
                $"{Column(sp, StoryPointsWidth)}";
     }
 
     public static string Separator() =>
-        new('-', IdWidth + NameWidth + ManagerWidth + EndDateWidth + StatusWidth + StoryPointsWidth + (ColumnSeparator.Length * 5));
+        new('-', IdWidth + NameWidth + ManagerWidth + EndDateWidth + StatusWidth + HealthWidth + StoryPointsWidth + (ColumnSeparator.Length * 6));
 
     private static string Column(string value, int width) =>
         value.Length >= width ? value[..width] : value.PadRight(width);

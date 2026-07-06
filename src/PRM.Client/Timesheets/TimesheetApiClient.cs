@@ -29,5 +29,14 @@ internal sealed class TimesheetApiClient : ITimesheetService
             : Result<IReadOnlyList<TimesheetSummary>>.Failure(mapped.Error);
     }
 
+    public async Task<Result<IReadOnlyList<TeamTimesheetSummary>>> ListForManagerAsync(int managerUserId, CancellationToken cancellationToken = default)
+    {
+        var response = await _http.GetAsync("/api/timesheets/team", cancellationToken);
+        var mapped = await response.ToResultAsync<List<TeamTimesheetSummary>>(cancellationToken);
+        return mapped.IsSuccess
+            ? Result<IReadOnlyList<TeamTimesheetSummary>>.Success(mapped.Value!)
+            : Result<IReadOnlyList<TeamTimesheetSummary>>.Failure(mapped.Error);
+    }
+
     private sealed record CreatedIdResponse(int Id);
 }

@@ -10,6 +10,8 @@ public sealed class Timesheet
     public TimesheetStatus Status { get; set; } = TimesheetStatus.SUBMITTED;
     public int TotalHours { get; set; }
     public DateTime SubmittedAt { get; set; }
+    public int ReminderCount { get; set; }
+    public DateTime? LastReminderAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

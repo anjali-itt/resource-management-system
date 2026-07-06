@@ -17,5 +17,10 @@ internal sealed class TimesheetEntryConfiguration : IEntityTypeConfiguration<Tim
             .WithMany()
             .HasForeignKey(e => e.ProjectId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.ActivityTag)
+            .WithMany()
+            .HasForeignKey(e => e.ActivityTagId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -27,6 +27,12 @@ internal static class AllocationEndpoints
             return Results.Created($"/api/allocations/{result.Value}", new { id = result.Value });
         });
 
+        routes.MapGet("/api/allocations", async (IAllocationService allocations) =>
+        {
+            var result = await allocations.ListAllAsync();
+            return result.ToHttp();
+        }).RequireAuthorization(policy => policy.RequireRole("Admin"));
+
         routes.MapGet("/api/dashboard/resources", async (IAllocationService allocations) =>
         {
             var result = await allocations.GetResourceDashboardAsync();

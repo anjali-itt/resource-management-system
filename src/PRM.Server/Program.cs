@@ -6,7 +6,9 @@ using PRM.Application;
 using PRM.Infrastructure;
 using PRM.Server.Authentication;
 using PRM.Server.Bootstrap;
+using PRM.Server.Documentation;
 using PRM.Server.Endpoints;
+using PRM.Server.Scheduler;
 
 const string ConnectionStringName = "Default";
 
@@ -18,7 +20,7 @@ var connectionString = builder.Configuration.GetConnectionString(ConnectionStrin
     ?? throw new InvalidOperationException(
         $"Connection string '{ConnectionStringName}' is missing in appsettings.json.");
 
-builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddInfrastructure(connectionString, builder.Configuration);
 builder.Services.AddApplication();
 
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
@@ -48,6 +50,11 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.Configure<SchedulerSettings>(builder.Configuration.GetSection(SchedulerSettings.SectionName));
+builder.Services.AddHostedService<SchedulerHostedService>();
+
+builder.Services.AddPrmSwagger();
+
 var app = builder.Build();
 
 if (args.Any(a => string.Equals(a.TrimStart('-'), SeedCommand.Name, StringComparison.OrdinalIgnoreCase)))
@@ -64,6 +71,9 @@ if (args.Any(a => string.Equals(a.TrimStart('-'), ResetSchemaCommand.Name, Strin
 
 await DatabaseInitializer.EnsureSchemaAsync(app.Services);
 
+app.UseSwagger();
+app.UseSwaggerUI();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -75,6 +85,9 @@ app.MapProjectEndpoints();
 app.MapMilestoneEndpoints();
 app.MapAllocationEndpoints();
 app.MapTimesheetEndpoints();
+app.MapActivityTagEndpoints();
+app.MapSystemConfigEndpoints();
+app.MapAiEndpoints();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 

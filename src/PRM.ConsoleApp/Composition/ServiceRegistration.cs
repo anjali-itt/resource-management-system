@@ -38,6 +38,8 @@ internal static class ServiceRegistration
         services.AddScoped<AssignManagerScreen>();
         services.AddScoped<ManageEmployeeSkillsScreen>();
 
+        services.AddScoped<ViewAllAllocationsScreen>();
+
         services.AddScoped<ManageProjectsMenuScreen>();
         services.AddScoped<CreateProjectScreen>();
         services.AddScoped<ViewAllProjectsScreen>();
@@ -47,9 +49,18 @@ internal static class ServiceRegistration
         services.AddScoped<ResourceDashboardScreen>();
         services.AddScoped<AllocateResourceScreen>();
         services.AddScoped<MyProjectsScreen>();
+        services.AddScoped<ReviewTeamTimesheetsScreen>();
+        services.AddScoped<RestoreTimesheetAccessScreen>();
+        services.AddScoped<AiAssistantMenuScreen>();
+        services.AddScoped<RiskSummaryScreen>();
+        services.AddScoped<SkillMatcherScreen>();
+        services.AddScoped<TeamBuilderScreen>();
 
         services.AddScoped<SubmitTimesheetScreen>();
+        services.AddScoped<MyTimesheetsScreen>();
         services.AddScoped<MyAllocationsScreen>();
+
+        services.AddScoped<SystemConfigScreen>();
 
         return services;
     }

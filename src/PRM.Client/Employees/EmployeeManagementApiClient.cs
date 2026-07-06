@@ -50,6 +50,12 @@ internal sealed class EmployeeManagementApiClient : IEmployeeManagementService
         return await response.ToResultAsync(cancellationToken);
     }
 
+    public async Task<Result> RestoreTimesheetAccessAsync(int employeeId, int requestingUserId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
+        var response = await _http.PostAsync($"{BasePath}/{employeeId}/restore-timesheet-access", content: null, cancellationToken);
+        return await response.ToResultAsync(cancellationToken);
+    }
+
     private static string BuildQuery(EmployeeFilter filter)
     {
         var parts = new List<string>();

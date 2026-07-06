@@ -30,6 +30,14 @@ internal static class ResetSchemaCommand
         Console.WriteLine("Re-creating schema...");
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
 
+        Console.WriteLine("Seeding system configuration...");
+        var systemConfigSeeder = scope.ServiceProvider.GetRequiredService<SystemConfigSeeder>();
+        await systemConfigSeeder.SeedAsync(cancellationToken);
+
+        Console.WriteLine("Seeding activity tags...");
+        var activityTagSeeder = scope.ServiceProvider.GetRequiredService<ActivityTagSeeder>();
+        await activityTagSeeder.SeedAsync(cancellationToken);
+
         Console.WriteLine("Seeding default admin...");
         var seeder = scope.ServiceProvider.GetRequiredService<DefaultAdminSeeder>();
         var inserted = await seeder.SeedAsync(cancellationToken);

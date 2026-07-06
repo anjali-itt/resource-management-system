@@ -83,6 +83,25 @@ public sealed class AllocationManagementService : IAllocationService
         return Result<int>.Success(allocation.Id);
     }
 
+    public async Task<Result<IReadOnlyList<AllocationListItem>>> ListAllAsync(CancellationToken cancellationToken = default)
+    {
+        var allocations = await _allocations.ListAllAsync(cancellationToken);
+        var items = allocations
+            .Select(a => new AllocationListItem(
+                a.Id,
+                a.EmployeeId,
+                a.Employee?.User?.FullName ?? $"Employee #{a.EmployeeId}",
+                a.ProjectId,
+                a.Project?.Name ?? $"Project #{a.ProjectId}",
+                a.UtilisationPercent,
+                a.FromDate,
+                a.ToDate,
+                a.IsActive))
+            .ToList();
+
+        return Result<IReadOnlyList<AllocationListItem>>.Success(items);
+    }
+
     public async Task<Result<IReadOnlyList<ResourceDashboardRow>>> GetResourceDashboardAsync(CancellationToken cancellationToken = default)
     {
         var employees = await _employees.ListAllAsync(cancellationToken);

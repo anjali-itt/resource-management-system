@@ -26,9 +26,10 @@ internal sealed class ManagerMenuScreen
             ConsoleWriter.WriteLine("1. Resource Dashboard");
             ConsoleWriter.WriteLine("2. Allocate Resource");
             ConsoleWriter.WriteLine("3. My Projects");
-            ConsoleWriter.WriteLine("4. Timesheets             (coming soon)");
-            ConsoleWriter.WriteLine("5. AI Assistant           (coming soon)");
-            ConsoleWriter.WriteLine("6. Logout");
+            ConsoleWriter.WriteLine("4. Team Timesheets");
+            ConsoleWriter.WriteLine("5. AI Assistant");
+            ConsoleWriter.WriteLine("6. Restore Timesheet Access");
+            ConsoleWriter.WriteLine("7. Logout");
             ConsoleWriter.WriteLine();
 
             var choice = ConsolePrompt.ReadInt("Enter option: ");
@@ -43,7 +44,16 @@ internal sealed class ManagerMenuScreen
                 case 3:
                     await _serviceProvider.GetRequiredService<MyProjectsScreen>().RunAsync();
                     break;
+                case 4:
+                    await _serviceProvider.GetRequiredService<ReviewTeamTimesheetsScreen>().RunAsync();
+                    break;
+                case 5:
+                    await _serviceProvider.GetRequiredService<AiAssistantMenuScreen>().RunAsync();
+                    break;
                 case 6:
+                    await _serviceProvider.GetRequiredService<RestoreTimesheetAccessScreen>().RunAsync();
+                    break;
+                case 7:
                     return;
                 default:
                     ConsoleWriter.Warn("This option will be implemented in a later phase.");

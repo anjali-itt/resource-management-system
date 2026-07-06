@@ -35,6 +35,15 @@ internal static class TimesheetEndpoints
             return result.ToHttp();
         });
 
+        group.MapGet("/team", async (HttpContext http, ITimesheetService timesheets) =>
+        {
+            var userId = http.User.GetUserId();
+            if (userId is null) return Results.Unauthorized();
+
+            var result = await timesheets.ListForManagerAsync(userId.Value);
+            return result.ToHttp();
+        }).RequireAuthorization(policy => policy.RequireRole("Manager"));
+
         return routes;
     }
 }

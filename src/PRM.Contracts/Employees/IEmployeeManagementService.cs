@@ -9,4 +9,5 @@ public interface IEmployeeManagementService
     Task<Result> UpdateAsync(int employeeId, UpdateEmployeeRequest request, CancellationToken cancellationToken = default);
     Task<Result> DeactivateAsync(int employeeId, CancellationToken cancellationToken = default);
     Task<Result> AssignManagerAsync(int employeeUserId, int managerUserId, CancellationToken cancellationToken = default);
+    Task<Result> RestoreTimesheetAccessAsync(int employeeId, int requestingUserId, bool isAdmin, CancellationToken cancellationToken = default);
 }

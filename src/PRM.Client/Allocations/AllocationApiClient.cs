@@ -20,6 +20,15 @@ internal sealed class AllocationApiClient : IAllocationService
             : Result<int>.Failure(mapped.Error);
     }
 
+    public async Task<Result<IReadOnlyList<AllocationListItem>>> ListAllAsync(CancellationToken cancellationToken = default)
+    {
+        var response = await _http.GetAsync("/api/allocations", cancellationToken);
+        var mapped = await response.ToResultAsync<List<AllocationListItem>>(cancellationToken);
+        return mapped.IsSuccess
+            ? Result<IReadOnlyList<AllocationListItem>>.Success(mapped.Value!)
+            : Result<IReadOnlyList<AllocationListItem>>.Failure(mapped.Error);
+    }
+
     public async Task<Result<IReadOnlyList<ResourceDashboardRow>>> GetResourceDashboardAsync(CancellationToken cancellationToken = default)
     {
         var response = await _http.GetAsync("/api/dashboard/resources", cancellationToken);

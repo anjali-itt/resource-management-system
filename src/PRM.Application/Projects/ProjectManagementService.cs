@@ -125,6 +125,7 @@ public sealed class ProjectManagementService : IProjectManagementService
         project.Manager?.FullName ?? "(unassigned)",
         project.EndDate,
         project.Status,
+        project.Health,
         SumDoneStoryPoints(project),
         project.TotalStoryPoints);
 
@@ -135,6 +136,7 @@ public sealed class ProjectManagementService : IProjectManagementService
         project.StartDate,
         project.EndDate,
         project.Status,
+        project.Health,
         project.ManagerUserId,
         project.Manager?.FullName ?? "(unassigned)",
         project.TotalStoryPoints,
