@@ -1,0 +1,31 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## VS / VS Code
+.vs/
+.vscode/*.log
+.vscode/
+
+## Build output
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+out/
+
+## Rider
+.idea/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Secrets
+.env
+.env.*
+!.env.example
